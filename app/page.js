@@ -105,6 +105,8 @@ export default function Page() {
   const [rate, setRate] = useState(6850), [grams, setGrams] = useState(4.2), [karat, setKarat] = useState(18), [making, setMaking] = useState(18);
   const [form, setForm] = useState({ name:"", phone:"", email:"", address:"", gov:"القاهرة", city:"", loc:"", pay:"cod", branch:0, service:0, date:"", time:"", notes:"" });
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = rtl ? "rtl" : "ltr"; }, [lang, rtl]);
+  useEffect(() => { setErr(""); }, [panel]);
+  const today = (() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); })();
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const items = Object.entries(bag).map(([id, q]) => ({ ...PRODUCTS.find(p => p.id == id), q })).filter(i => i.q > 0);
   const subtotal = items.reduce((s, i) => s + i.price * i.q, 0);
@@ -112,7 +114,8 @@ export default function Page() {
   const shown = room === "all" ? PRODUCTS : PRODUCTS.filter(p => p.room === room);
   const goldVal = Math.round(grams * rate * karat / 21);
   const calcTotal = Math.round(goldVal * (1 + making / 100));
-  const validContact = form.name.trim().length > 2 && /^01[0125]\d{8}$/.test(form.phone.replace(/\s/g, "")) && /.+@.+\..+/.test(form.email);
+  const phoneDigits = form.phone.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s-]/g, "");
+  const validContact = form.name.trim().length > 2 && /^01[0125]\d{8}$/.test(phoneDigits) && /.+@.+\..+/.test(form.email.trim());
   function submitAppt(e) { e.preventDefault(); if (!validContact || !form.date || !form.time) return setErr(t.req);
     setErr(""); setRef("DMJ-" + Math.random().toString(36).slice(2, 8).toUpperCase()); setPanel("done-appt"); }
   function submitOrder(e) { e.preventDefault(); if (!validContact || form.address.trim().length < 8 || !form.city.trim() || !items.length) return setErr(t.req);
@@ -126,9 +129,9 @@ export default function Page() {
         <a className="logo" href="#top">DMJ <span>WORLD</span><small>Dina Maghawry</small></a>
         <nav>
           <a href="#rooms">{t.rooms}</a><a href="#shop">{t.shop}</a><a href="#calc">{t.calc}</a>
-          <button className="ghost" onClick={() => setPanel("appt")}>{t.appt}</button>
+          <button className="ghost apptBtn" onClick={() => setPanel("appt")}>{t.appt}</button>
           <button className="ghost" onClick={() => setLang(rtl ? "en" : "ar")}>{rtl ? "EN" : "عربي"}</button>
-          <button className="bagBtn" onClick={() => setPanel("bag")}>✦ {items.reduce((s,i)=>s+i.q,0)}</button>
+          <button className="bagBtn" aria-label={t.bag} onClick={() => setPanel("bag")}>✦ {items.reduce((s,i)=>s+i.q,0)}</button>
         </nav>
       </header>
 
@@ -191,10 +194,10 @@ export default function Page() {
       <section id="calc" className="wrap calcBox">
         <h2>{t.calcT}</h2><p className="note">{t.calcS}</p>
         <div className="calcGrid">
-          <label>{t.rate}<input type="number" min="0" value={rate} onChange={e=>setRate(+e.target.value||0)} /></label>
-          <label>{t.weight}<input type="number" min="0" step="0.1" value={grams} onChange={e=>setGrams(+e.target.value||0)} /></label>
+          <label>{t.rate}<input type="number" min="0" value={rate} onChange={e=>setRate(Math.min(100000,Math.max(0,+e.target.value||0)))} /></label>
+          <label>{t.weight}<input type="number" min="0" step="0.1" value={grams} onChange={e=>setGrams(Math.min(1000,Math.max(0,+e.target.value||0)))} /></label>
           <label>{t.karat}<select value={karat} onChange={e=>setKarat(+e.target.value)}><option value={18}>18K</option><option value={21}>21K</option></select></label>
-          <label>{t.making}<input type="number" min="0" max="100" value={making} onChange={e=>setMaking(+e.target.value||0)} /></label>
+          <label>{t.making}<input type="number" min="0" max="100" value={making} onChange={e=>setMaking(Math.min(100,Math.max(0,+e.target.value||0)))} /></label>
         </div>
         <div className="calcOut">
           <div><span>{t.goldVal}</span><b>{fmt(goldVal)} {t.egp}</b></div>
@@ -242,12 +245,12 @@ export default function Page() {
             {panel === "checkout" && <>
               <h2>{t.coT}</h2>
               <form onSubmit={submitOrder} className="form">
-                <label>{t.name}*<input required value={form.name} onChange={set("name")} /></label>
-                <label>{t.email}*<input required type="email" value={form.email} onChange={set("email")} /></label>
-                <label>{t.phone}*<input required inputMode="tel" placeholder="01xxxxxxxxx" value={form.phone} onChange={set("phone")} /></label>
+                <label>{t.name}*<input required autoComplete="name" value={form.name} onChange={set("name")} /></label>
+                <label>{t.email}*<input required autoComplete="email" type="email" value={form.email} onChange={set("email")} /></label>
+                <label>{t.phone}*<input required autoComplete="tel" inputMode="tel" placeholder="01xxxxxxxxx" value={form.phone} onChange={set("phone")} /></label>
                 <label>{t.gov}*<select value={form.gov} onChange={set("gov")}>{GOVS.map(g=><option key={g}>{g}</option>)}</select></label>
                 <label>{t.city}*<input required value={form.city} onChange={set("city")} /></label>
-                <label>{t.address}*<textarea required rows="2" value={form.address} onChange={set("address")} /></label>
+                <label>{t.address}*<textarea required autoComplete="street-address" rows="2" value={form.address} onChange={set("address")} /></label>
                 <label>{t.loc}<input type="url" placeholder="https://maps…" value={form.loc} onChange={set("loc")} /></label>
                 <fieldset><legend>{t.pay}</legend>
                   {[["cod",t.cod],["card",t.card],["transfer",t.transfer]].map(([v,l]) =>
@@ -263,12 +266,12 @@ export default function Page() {
               <form onSubmit={submitAppt} className="form">
                 <label>{t.branch}<select value={form.branch} onChange={set("branch")}>{t.locs.map(([a],i)=><option key={a} value={i}>{a}</option>)}</select></label>
                 <label>{t.service}<select value={form.service} onChange={set("service")}>{t.services.map((s,i)=><option key={s} value={i}>{s}</option>)}</select></label>
-                <label>{t.date}*<input required type="date" value={form.date} onChange={set("date")} /></label>
+                <label>{t.date}*<input required type="date" min={today} value={form.date} onChange={set("date")} /></label>
                 <label>{t.time}*<select required value={form.time} onChange={set("time")}><option value="">—</option>
                   {["11:00","12:30","14:00","16:00","17:30","19:00","20:30"].map(x=><option key={x}>{x}</option>)}</select></label>
-                <label>{t.name}*<input required value={form.name} onChange={set("name")} /></label>
-                <label>{t.phone}*<input required inputMode="tel" placeholder="01xxxxxxxxx" value={form.phone} onChange={set("phone")} /></label>
-                <label>{t.email}*<input required type="email" value={form.email} onChange={set("email")} /></label>
+                <label>{t.name}*<input required autoComplete="name" value={form.name} onChange={set("name")} /></label>
+                <label>{t.phone}*<input required autoComplete="tel" inputMode="tel" placeholder="01xxxxxxxxx" value={form.phone} onChange={set("phone")} /></label>
+                <label>{t.email}*<input required autoComplete="email" type="email" value={form.email} onChange={set("email")} /></label>
                 <label>{t.notes}<textarea rows="2" value={form.notes} onChange={set("notes")} /></label>
                 <button className="btn gold full" type="submit">{t.confirmAppt}</button>
               </form>

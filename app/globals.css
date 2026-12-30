@@ -76,3 +76,27 @@ fieldset{border:1px solid #e8c47633;border-radius:12px;padding:.8rem;display:gri
 .tot.big{font-size:1.15rem;color:#e8c476;border-top:1px solid #e8c47644;margin-top:.4rem}
 .done{text-align:center}.doneStar{font-size:2.6rem;color:#e8c476}
 @media(max-width:380px){nav{font-size:.82rem}.logo{font-size:1.15rem}.moon{width:76px;height:76px;box-shadow:18px 7px 0 0 #e8c476}}
+
+/* QA fixes 2026-12-30: phone widths, tap targets, sticky-header anchors */
+section[id]{scroll-margin-top:96px}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+.ghost,.bagBtn,.roomBtns a,.roomBtns button,.chips button,.btn.sm{min-height:44px}
+.roomBtns a,.roomBtns button{display:inline-flex;align-items:center}
+.qty button{width:40px;height:40px}
+.x{width:44px;height:44px}
+.rm{min-height:44px}
+summary{min-height:44px;display:flex;align-items:center}
+input,select,textarea{font-size:16px}
+.lineItem>*{min-width:0}.lineItem b{white-space:nowrap}
+.lineItem span{overflow-wrap:break-word}
+.calcOut b{overflow-wrap:anywhere}
+.stats div{min-width:0}
+.sheet{overscroll-behavior:contain}
+@media(max-width:640px){
+ header{flex-wrap:nowrap;padding:.55rem .8rem;gap:.5rem}
+ nav{flex-wrap:nowrap;gap:.45rem}
+ nav a,.apptBtn{display:none}
+ .logo{font-size:1.12rem;letter-spacing:.16em;white-space:nowrap}
+ .ghost{padding:.4rem .7rem}
+ section[id]{scroll-margin-top:76px}
+}
