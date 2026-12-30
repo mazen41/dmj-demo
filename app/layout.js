@@ -1,0 +1,3 @@
+import "./globals.css";
+export const metadata={title:"DMJ World — Demo Concept | عالم دينا مغاوري",description:"Demo concept: DMJ World by Dina Maghawry — flagship rooms, private appointments and shoppable catalogue. Estimated demo prices."};
+export default function RootLayout({children}){return(<html lang="ar" dir="rtl"><head><link rel="preconnect" href="https://fonts.googleapis.com"/><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet"/></head><body>{children}</body></html>);}
